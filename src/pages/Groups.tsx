@@ -66,6 +66,23 @@ export function Groups() {
     setEditingGroup(null)
   }
 
+  const syncProductsWithGroup = (groupId: string, productIds: string[]) => {
+    setProducts(
+      products.map((product) => {
+        const shouldHaveGroup = productIds.includes(product.id)
+        const hasGroup = product.groupIds.includes(groupId)
+
+        if (shouldHaveGroup && !hasGroup) {
+          return { ...product, groupIds: [...product.groupIds, groupId] }
+        }
+        if (!shouldHaveGroup && hasGroup) {
+          return { ...product, groupIds: product.groupIds.filter((gid) => gid !== groupId) }
+        }
+        return product
+      })
+    )
+  }
+
   const handleSubmit = async (data: Omit<Group, 'id' | 'createdAt' | 'updatedAt'>) => {
     setIsLoading(true)
     try {
@@ -73,11 +90,13 @@ export function Groups() {
         const res = await groupApi.update(editingGroup.id, data)
         if (res.success && res.data) {
           updateGroup(editingGroup.id, res.data)
+          syncProductsWithGroup(res.data.id, res.data.productIds)
         }
       } else {
         const res = await groupApi.create(data)
         if (res.success && res.data) {
           addGroup(res.data)
+          syncProductsWithGroup(res.data.id, res.data.productIds)
         }
       }
       handleCloseDialog()
@@ -138,6 +157,7 @@ export function Groups() {
 
               <GroupForm
                 group={editingGroup || undefined}
+                products={products}
                 onSubmit={handleSubmit}
                 isLoading={isLoading}
               />

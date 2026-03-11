@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Product, Group } from '@/types'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -18,6 +18,13 @@ export function ProductForm({ product, groups, onSubmit, isLoading = false }: Pr
     observation: product?.observation || '',
     groupIds: product?.groupIds || [],
   })
+  const hasSubmittedRef = useRef(false)
+
+  useEffect(() => {
+    if (!isLoading) {
+      hasSubmittedRef.current = false
+    }
+  }, [isLoading])
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target
@@ -34,10 +41,14 @@ export function ProductForm({ product, groups, onSubmit, isLoading = false }: Pr
   }
 
   const handleSubmit = () => {
+    if (isLoading || hasSubmittedRef.current) return
+
     if (!formData.name.trim() || !formData.code.trim()) {
       alert('Por favor, preencha nome e código do produto')
       return
     }
+
+    hasSubmittedRef.current = true
     onSubmit(formData)
   }
 
