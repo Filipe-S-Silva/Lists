@@ -15,7 +15,7 @@ export function Groups() {
   const [editingGroup, setEditingGroup] = useState<Group | null>(null)
   const [searchTerm, setSearchTerm] = useState('')
   const [isLoading, setIsLoading] = useState(false)
-  const [isFetching, setIsFetching] = useState(true)
+  const [isFetching, setIsFetching] = useState(groups.length === 0)
   const [error, setError] = useState<string | null>(null)
 
   // Buscar produtos e grupos no início
@@ -45,8 +45,10 @@ export function Groups() {
 
     if (groups.length === 0) {
       fetchData()
+    } else {
+      setIsFetching(false)
     }
-  }, [])
+  }, [groups.length])
 
   const filteredGroups = groups.filter((group) =>
     group.name.toLowerCase().includes(searchTerm.toLowerCase())

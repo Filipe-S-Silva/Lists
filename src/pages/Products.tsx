@@ -15,7 +15,7 @@ export function Products() {
   const [editingProduct, setEditingProduct] = useState<Product | null>(null)
   const [searchTerm, setSearchTerm] = useState('')
   const [isLoading, setIsLoading] = useState(false)
-  const [isFetching, setIsFetching] = useState(true)
+  const [isFetching, setIsFetching] = useState(products.length === 0)
   const [error, setError] = useState<string | null>(null)
 
   // Buscar produtos e grupos no início
@@ -45,8 +45,10 @@ export function Products() {
 
     if (products.length === 0) {
       fetchData()
+    } else {
+      setIsFetching(false)
     }
-  }, [])
+  }, [products.length])
 
   const filteredProducts = products.filter(
     (product) =>

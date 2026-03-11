@@ -48,7 +48,7 @@ export function Home() {
           <div className="flex flex-col sm:flex-row gap-4 justify-center pt-8">
             <Link to="/products" className="flex-1 sm:flex-none">
               <Button size="lg" className="w-full gap-2">
-                <Plus size={20} />
+                <Package size={20} />
                 Gerenciar Produtos
               </Button>
             </Link>
